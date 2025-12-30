@@ -72,6 +72,33 @@ export default function Checkout() {
              </Card>
 
              <Card>
+               <CardHeader><CardTitle>Payment Method</CardTitle></CardHeader>
+               <CardContent className="space-y-4">
+                 <div className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer hover:bg-gray-50 border-primary bg-purple-50">
+                    <div className="w-4 h-4 rounded-full border-4 border-primary"></div>
+                    <div>
+                      <p className="font-bold">Net-30 Credit</p>
+                      <p className="text-sm text-muted-foreground">Standard B2B credit terms</p>
+                    </div>
+                 </div>
+                 <div className="flex items-center gap-4 p-4 border rounded-lg cursor-not-allowed opacity-50">
+                    <div className="w-4 h-4 rounded-full border"></div>
+                    <div>
+                      <p className="font-bold">Credit/Debit Card</p>
+                      <p className="text-sm text-muted-foreground">Coming soon</p>
+                    </div>
+                 </div>
+                 <div className="flex items-center gap-4 p-4 border rounded-lg cursor-not-allowed opacity-50">
+                    <div className="w-4 h-4 rounded-full border"></div>
+                    <div>
+                      <p className="font-bold">ACH / Wire Transfer</p>
+                      <p className="text-sm text-muted-foreground">Coming soon</p>
+                    </div>
+                 </div>
+               </CardContent>
+             </Card>
+
+             <Card>
                <CardHeader><CardTitle>Purchase Order (PO) Details</CardTitle></CardHeader>
                <CardContent className="space-y-4">
                  <div className="space-y-2">

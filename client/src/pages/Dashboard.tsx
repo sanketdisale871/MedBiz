@@ -23,8 +23,8 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold text-gray-900">Dashboard</h1>
-            <p className="text-muted-foreground">Overview of your pharmacy procurement</p>
+            <h1 className="text-3xl font-display font-bold text-gray-900">Blue Wall Drug Management</h1>
+            <p className="text-muted-foreground">Professional Procurement : MedBiz</p>
           </div>
           <Link href="/products">
             <Button className="btn-primary rounded-xl px-6">
@@ -61,7 +61,7 @@ export default function Dashboard() {
         </div>
 
         {/* Recent Orders Table */}
-        <Card className="border-border/60 shadow-sm overflow-hidden">
+        <Card className="border-border/60 shadow-sm overflow-hidden min-h-[400px]">
           <CardHeader className="bg-gray-50/50 border-b border-border/60 px-6 py-4 flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold">Recent Orders</CardTitle>
             <Link href="/orders" className="text-sm text-primary font-medium hover:underline">View All</Link>

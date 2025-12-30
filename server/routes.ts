@@ -139,74 +139,111 @@ export async function registerRoutes(
   // Seed Data
   if ((await storage.getProducts()).length === 0) {
     await seedDatabase();
+  } else {
+    // Force re-seed for the user's new request if we want to ensure these specific categories exist
+    // In a real app we might update existing, for this MVP we can just append if missing
+    const currentProducts = await storage.getProducts();
+    if (!currentProducts.some(p => p.category === "Cardiovascular")) {
+      await seedDatabase();
+    }
   }
 
   return httpServer;
 }
 
 async function seedDatabase() {
-  await storage.createUser({
-    username: "john@company.com",
-    password: "password123",
-    companyName: "Company Name",
-    companyAddress: "123 Business Rd",
-    contactEmail: "john@company.com",
-    isVerified: true,
-    role: "customer"
-  });
+  const admin = await storage.getUserByUsername("john@company.com");
+  if (!admin) {
+    await storage.createUser({
+      username: "john@company.com",
+      password: "password123",
+      companyName: "Company Name",
+      companyAddress: "123 Business Rd",
+      contactEmail: "john@company.com",
+      isVerified: true,
+      role: "customer"
+    });
+  }
 
   const products = [
     {
-      name: "Paracetamol 500mg",
-      sku: "PARA500-001",
-      description: "Effective pain reliever and fever reducer.",
-      price: "5.99",
-      stock: 1200,
-      category: "Pain Relief",
-      brand: "MedBiz",
-      therapeuticClass: "Analgesic",
-      dosageForm: "Tablet",
-      specifications: { size: "100 tablets/pack" }
-    },
-    {
-      name: "Ibuprofen 200mg",
-      sku: "IBUP200-002",
-      description: "Non-steroidal anti-inflammatory drug.",
-      price: "8.50",
-      stock: 500,
-      category: "Pain Relief",
-      brand: "HealthCorp",
-      therapeuticClass: "NSAID",
-      dosageForm: "Capsule",
-      specifications: { size: "50 capsules/bottle" }
-    },
-    {
       name: "Amoxicillin 500mg",
-      sku: "AMOX500-003",
+      sku: "AMOX500-001",
       description: "Antibiotic used to treat bacterial infections.",
       price: "12.75",
       stock: 200,
       category: "Antibiotics",
-      brand: "BioPharma",
+      brand: "Pfizer",
       therapeuticClass: "Antibiotic",
       dosageForm: "Tablet",
       specifications: { size: "20 tablets/strip" }
     },
     {
-      name: "Vitamin C 1000mg",
-      sku: "VITC1000-004",
-      description: "Immune support supplement.",
-      price: "15.00",
-      stock: 1000,
-      category: "Supplements",
-      brand: "NutriLife",
-      therapeuticClass: "Vitamin",
-      dosageForm: "Effervescent Tablet",
-      specifications: { size: "20 tablets/tube" }
+      name: "Paracetamol 500mg",
+      sku: "PARA500-002",
+      description: "Effective pain reliever and fever reducer.",
+      price: "5.99",
+      stock: 1200,
+      category: "Pain Relief",
+      brand: "Generic",
+      therapeuticClass: "Analgesic",
+      dosageForm: "Tablet",
+      specifications: { size: "100 tablets/pack" }
+    },
+    {
+      name: "Amlodipine 5mg",
+      sku: "AMLO5-003",
+      description: "Calcium channel blocker used to treat high blood pressure.",
+      price: "18.50",
+      stock: 350,
+      category: "Cardiovascular",
+      brand: "Novartis",
+      therapeuticClass: "Antihypertensive",
+      dosageForm: "Tablet",
+      specifications: { size: "30 tablets/bottle" }
+    },
+    {
+      name: "Multivitamin Gold",
+      sku: "VITG-004",
+      description: "Daily essential vitamins and minerals.",
+      price: "24.99",
+      stock: 800,
+      category: "Vitamins",
+      brand: "Roche",
+      therapeuticClass: "Supplement",
+      dosageForm: "Capsule",
+      specifications: { size: "60 capsules/bottle" }
+    },
+    {
+      name: "Sterile Bandage Kit",
+      sku: "FAID-005",
+      description: "Emergency first aid wound care dressing.",
+      price: "9.99",
+      stock: 1500,
+      category: "First Aid",
+      brand: "Generic",
+      therapeuticClass: "Medical Supply",
+      dosageForm: "Kit",
+      specifications: { size: "Pack of 10" }
+    },
+    {
+      name: "Lipitor 10mg",
+      sku: "LIPI10-006",
+      description: "Statins to lower cholesterol levels.",
+      price: "45.00",
+      stock: 120,
+      category: "Cardiovascular",
+      brand: "Pfizer",
+      therapeuticClass: "Lipid-lowering",
+      dosageForm: "Tablet",
+      specifications: { size: "28 tablets/pack" }
     }
   ];
 
+  const currentProducts = await storage.getProducts();
   for (const p of products) {
-    await storage.createProduct(p);
+    if (!currentProducts.some(cp => cp.sku === p.sku)) {
+      await storage.createProduct(p);
+    }
   }
 }

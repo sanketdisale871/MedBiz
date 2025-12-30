@@ -36,14 +36,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full text-sidebar-foreground">
-      <div className="p-6 border-b border-sidebar-border">
-        <h1 className="text-2xl font-display font-bold flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-            <span className="text-white text-lg">💊</span>
-          </div>
-          MediB2B
+      <div className="p-6 border-b border-white/10">
+        <h1 className="text-xl font-display font-bold flex flex-col">
+          <span className="text-white">Blue Wall Drug</span>
+          <span className="text-secondary text-sm">Management : MedBiz</span>
         </h1>
-        <p className="text-xs text-sidebar-foreground/70 mt-1 pl-10">Professional Supply</p>
       </div>
 
       <nav className="flex-1 p-4 space-y-1">
@@ -80,7 +77,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:block w-72 bg-sidebar border-r border-sidebar-border shadow-xl fixed h-full z-30">
+      <aside className="hidden md:block w-72 bg-[#4C1D95] border-r border-white/10 shadow-xl fixed h-full z-30">
         <SidebarContent />
       </aside>
 
@@ -94,43 +91,43 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 md:ml-72 flex flex-col min-h-screen">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-border px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 shadow-sm/50 backdrop-blur-sm bg-white/80">
+        <header className="h-16 bg-[#4C1D95] border-b border-white/10 px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 shadow-md backdrop-blur-sm bg-purple-900/90">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMobileOpen(true)}>
+            <Button variant="ghost" size="icon" className="md:hidden text-white" onClick={() => setIsMobileOpen(true)}>
               <Menu className="w-5 h-5" />
             </Button>
             <div className="relative hidden md:block w-96">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
               <input 
                 placeholder="Search products, orders..." 
-                className="w-full pl-10 pr-4 py-2 rounded-full border border-border bg-gray-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2 rounded-full border border-white/20 bg-white/10 text-white placeholder:text-white/60 focus:bg-white/20 focus:ring-2 focus:ring-white/20 focus:border-white/40 outline-none transition-all"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3 md:gap-6">
             <Link href="/cart">
-              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary">
+              <Button variant="ghost" size="icon" className="relative text-white/80 hover:text-white hover:bg-white/10">
                 <ShoppingCart className="w-5 h-5" />
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-secondary text-secondary-foreground">2</Badge>
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-secondary text-secondary-foreground border-2 border-purple-900">2</Badge>
               </Button>
             </Link>
             
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary relative">
+            <Button variant="ghost" size="icon" className="text-white/80 hover:text-white hover:bg-white/10 relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-purple-900"></span>
             </Button>
 
-            <div className="h-8 w-[1px] bg-border mx-1"></div>
+            <div className="h-8 w-[1px] bg-white/20 mx-1"></div>
 
             <div className="flex items-center gap-3 pl-2">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-semibold text-foreground">Dr. Smith</p>
-                <p className="text-xs text-muted-foreground">Pharma Corp</p>
+                <p className="text-sm font-semibold text-white">Dr. Smith</p>
+                <p className="text-xs text-white/60">Pharma Corp</p>
               </div>
-              <Avatar className="h-9 w-9 border border-border cursor-pointer">
+              <Avatar className="h-9 w-9 border border-white/20 cursor-pointer">
                 <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback className="bg-primary/10 text-primary">DS</AvatarFallback>
+                <AvatarFallback className="bg-white/10 text-white">DS</AvatarFallback>
               </Avatar>
             </div>
           </div>
