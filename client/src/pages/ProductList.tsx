@@ -31,44 +31,90 @@ export default function ProductList() {
     <Layout>
       <div className="flex flex-col md:flex-row gap-8">
         {/* Sidebar Filters */}
-        <div className="w-full md:w-64 space-y-8 shrink-0">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-lg">Filters</h2>
-            <Filter className="w-4 h-4 text-muted-foreground" />
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm">Categories</h3>
-            <div className="space-y-2">
-              {['Antibiotics', 'Pain Relief', 'Cardiovascular', 'Vitamins', 'First Aid'].map((cat) => (
-                <div key={cat} className="flex items-center space-x-2">
-                  <Checkbox id={cat} />
-                  <Label htmlFor={cat} className="text-sm font-normal text-muted-foreground hover:text-foreground cursor-pointer">{cat}</Label>
+        <div className="w-full md:w-72 space-y-8 shrink-0">
+          <Card className="border-border/60 shadow-sm p-6 space-y-8">
+            <div className="space-y-4">
+              <h3 className="font-bold text-base">Categories</h3>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Therapeutic Class</Label>
+                  <Select defaultValue="all">
+                    <SelectTrigger className="rounded-lg h-10">
+                      <SelectValue placeholder="All Classes" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Classes</SelectItem>
+                      <SelectItem value="analgesic">Analgesic</SelectItem>
+                      <SelectItem value="antibiotic">Antibiotic</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm">Price Range</h3>
-            <Slider defaultValue={[20]} max={500} step={1} className="w-full" />
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>$0</span>
-              <span>$500+</span>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm">Brands</h3>
-            <div className="space-y-2">
-               {['Pfizer', 'Novartis', 'Roche', 'Generic'].map((brand) => (
-                <div key={brand} className="flex items-center space-x-2">
-                  <Checkbox id={brand} />
-                  <Label htmlFor={brand} className="text-sm font-normal text-muted-foreground hover:text-foreground cursor-pointer">{brand}</Label>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Dosage Form</Label>
+                  <Select defaultValue="all">
+                    <SelectTrigger className="rounded-lg h-10">
+                      <SelectValue placeholder="All Forms" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Forms</SelectItem>
+                      <SelectItem value="tablet">Tablet</SelectItem>
+                      <SelectItem value="capsule">Capsule</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-               ))}
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Brand</Label>
+                  <Select defaultValue="all">
+                    <SelectTrigger className="rounded-lg h-10">
+                      <SelectValue placeholder="All Brands" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Brands</SelectItem>
+                      <SelectItem value="pfizer">Pfizer</SelectItem>
+                      <SelectItem value="novartis">Novartis</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <div className="space-y-4 pt-4 border-t border-border/60">
+              <h3 className="font-bold text-base">Advanced Filters</h3>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">SKU</Label>
+                  <Input placeholder="Enter SKU" className="h-10 rounded-lg" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Product ID</Label>
+                  <Input placeholder="Enter Product ID" className="h-10 rounded-lg" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Price Range</Label>
+                  <div className="flex gap-2">
+                    <Input placeholder="Min" className="h-10 rounded-lg" />
+                    <Input placeholder="Max" className="h-10 rounded-lg" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Availability</Label>
+                  <Select defaultValue="instock">
+                    <SelectTrigger className="rounded-lg h-10">
+                      <SelectValue placeholder="In Stock" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="instock">In Stock</SelectItem>
+                      <SelectItem value="outofstock">Out of Stock</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <Button className="w-full btn-primary rounded-xl h-11 font-semibold mt-4">
+              Apply Filters
+            </Button>
+          </Card>
         </div>
 
         {/* Product Grid */}
@@ -76,10 +122,9 @@ export default function ProductList() {
           {/* Header & Search */}
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-border shadow-sm">
             <p className="text-sm text-muted-foreground">Showing <span className="font-bold text-foreground">1-12</span> of 100 products</p>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Search SKU or Name..." className="pl-9 h-10 rounded-full bg-gray-50 border-border" />
-            </div>
+            <Button className="btn-primary rounded-lg h-10 px-6 font-semibold ml-auto hidden sm:flex">
+              Bulk Order
+            </Button>
           </div>
 
           {/* Grid */}
