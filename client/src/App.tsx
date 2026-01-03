@@ -14,6 +14,7 @@ import OrderConfirmation from "@/pages/OrderConfirmation";
 import Settings from "@/pages/Settings";
 import MyOrders from "@/pages/MyOrders";
 import OrderDetails from "@/pages/OrderDetails";
+import ProductDetails from "@/pages/ProductDetails";
 
 // In a real app, this would wrap protected routes
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -34,6 +35,9 @@ function Router() {
       </Route>
       <Route path="/products">
         <ProtectedRoute component={ProductList} />
+      </Route>
+      <Route path="/products/:id">
+        <ProtectedRoute component={ProductDetails} />
       </Route>
       <Route path="/cart">
         <ProtectedRoute component={Cart} />
