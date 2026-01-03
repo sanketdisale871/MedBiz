@@ -1,26 +1,29 @@
 import { Layout } from "@/components/Layout";
 import { useCart } from "@/hooks/use-cart";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Trash2, Plus, Minus, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Cart() {
-  const { cartItems, isLoading, removeFromCart } = useCart();
+  const { cartItems, isLoading, removeFromCart, updateQuantity } = useCart();
   
   // Calculate totals
   const subtotal = cartItems?.reduce((acc: number, item: any) => {
     return acc + (Number(item.product.price) * item.quantity);
   }, 0) || 0;
   
-  const tax = subtotal * 0.1; // 10% tax example
-  const total = subtotal + tax;
+  const discount = 15.00;
+  const gst = subtotal * 0.18;
+  const total = subtotal - discount + gst;
 
   return (
     <Layout>
-      <div className="space-y-8">
-        <h1 className="text-3xl font-display font-bold">Shopping Cart</h1>
+      <div className="max-w-6xl mx-auto space-y-8">
+        <div>
+          <h1 className="text-3xl font-display font-bold">Cart Management</h1>
+        </div>
 
         {isLoading ? (
           <div className="h-64 flex items-center justify-center">
@@ -34,97 +37,101 @@ export default function Cart() {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-8">
+          <div className="space-y-8">
             {/* Cart Items Table */}
-            <div className="flex-1">
-              <Card className="border-border/60 shadow-sm">
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="pl-6 w-[400px]">Product</TableHead>
-                        <TableHead>SKU</TableHead>
-                        <TableHead>Price</TableHead>
-                        <TableHead>Quantity</TableHead>
-                        <TableHead>Total</TableHead>
-                        <TableHead className="w-[50px]"></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {cartItems?.map((item: any) => (
-                        <TableRow key={item.id}>
-                          <TableCell className="pl-6">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
-                                <img 
-                                  src={item.product.imageUrl || "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=100"} 
-                                  alt={item.product.name}
-                                  className="w-8 h-8 object-contain mix-blend-multiply"
-                                />
-                              </div>
-                              <span className="font-medium">{item.product.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm font-mono">{item.product.sku}</TableCell>
-                          <TableCell>${Number(item.product.price).toFixed(2)}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center border border-border rounded-lg w-fit">
-                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-none"><Minus className="w-3 h-3" /></Button>
-                              <span className="w-8 text-center text-sm">{item.quantity}</span>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-none"><Plus className="w-3 h-3" /></Button>
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-bold">${(Number(item.product.price) * item.quantity).toFixed(2)}</TableCell>
-                          <TableCell>
+            <Card className="border-border shadow-sm">
+              <CardHeader className="bg-gray-50/50 border-b">
+                <CardTitle className="text-lg">Review Items</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6">SKU</TableHead>
+                      <TableHead>Product ID</TableHead>
+                      <TableHead>Product Name</TableHead>
+                      <TableHead>Quantity</TableHead>
+                      <TableHead>Price Tier</TableHead>
+                      <TableHead className="text-right pr-6">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {cartItems?.map((item: any) => (
+                      <TableRow key={item.id}>
+                        <TableCell className="pl-6 font-mono text-xs">{item.product.sku}</TableCell>
+                        <TableCell className="font-mono text-xs">PID{item.product.id.toString().padStart(3, '0')}</TableCell>
+                        <TableCell className="font-medium">{item.product.name}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center border border-border rounded-lg w-fit">
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                              onClick={() => removeFromCart.mutate(item.id)}
+                              className="h-8 w-8 rounded-none"
+                              onClick={() => updateQuantity.mutate({ itemId: item.id, quantity: Math.max(1, item.quantity - 1) })}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Minus className="w-3 h-3" />
                             </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
-            </div>
+                            <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8 rounded-none"
+                              onClick={() => updateQuantity.mutate({ itemId: item.id, quantity: item.quantity + 1 })}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                        <TableCell>${Number(item.product.price).toFixed(2)}/pack</TableCell>
+                        <TableCell className="text-right pr-6">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                            onClick={() => removeFromCart.mutate(item.id)}
+                          >
+                            <Trash2 className="w-4 h-4 mr-1" />
+                            <span className="text-xs font-bold">Remove</span>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
 
             {/* Summary Sidebar */}
-            <div className="w-full lg:w-96 shrink-0 space-y-6">
-              <Card className="p-6 border-border shadow-md bg-white">
-                <h3 className="text-xl font-bold mb-6 border-b border-border pb-4">Order Summary</h3>
-                <div className="space-y-4 mb-6">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span className="font-medium">${subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Estimated Tax (10%)</span>
-                    <span className="font-medium">${tax.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between pt-4 border-t border-border">
-                    <span className="text-lg font-bold">Total</span>
-                    <span className="text-lg font-bold text-primary">${total.toFixed(2)}</span>
-                  </div>
+            <Card className="border-border shadow-sm">
+              <CardHeader className="bg-gray-50/50 border-b">
+                <CardTitle className="text-lg">Price Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-medium">${subtotal.toFixed(2)}</span>
                 </div>
-                
-                <Link href="/checkout">
-                  <Button className="w-full h-12 text-lg btn-primary rounded-xl">
-                    Proceed to Checkout <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                
-                <div className="mt-4 text-center">
-                  <Link href="/products" className="text-sm text-muted-foreground hover:text-primary underline">
-                    Or Continue Shopping
+                <div className="flex justify-between text-sm text-red-600">
+                  <span>Discount (Tiered Pricing)</span>
+                  <span className="font-medium">-${discount.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">GST (18%)</span>
+                  <span className="font-medium">${gst.toFixed(2)}</span>
+                </div>
+                <div className="pt-4 border-t flex justify-between items-center">
+                  <span className="text-xl font-bold">Total:</span>
+                  <span className="text-2xl font-black text-primary">${total.toFixed(2)}</span>
+                </div>
+                <div className="pt-8 flex justify-center">
+                  <Link href="/checkout">
+                    <Button className="btn-primary w-64 h-12 rounded-lg font-bold text-lg">
+                      Proceed to Checkout <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
                   </Link>
                 </div>
-              </Card>
-            </div>
+              </CardContent>
+            </Card>
           </div>
         )}
       </div>
