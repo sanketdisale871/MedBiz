@@ -105,7 +105,7 @@ export const insertUserSchema = createInsertSchema(users).omit({ id: true, creat
 export const insertProductSchema = createInsertSchema(products).omit({ id: true, createdAt: true });
 export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true, status: true, paymentStatus: true, total: true });
 export const insertCartItemSchema = createInsertSchema(cartItems).omit({ id: true });
-export const insertWishlistItemSchema = createInsertSchema(wishlistItems).omit({ id: true });
+export const insertWishlistItemSchema = createInsertSchema(wishlistItems).omit({ id: true, userId: true });
 export const insertTicketSchema = createInsertSchema(supportTickets).omit({ id: true, createdAt: true, status: true });
 
 // === TYPES ===

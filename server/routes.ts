@@ -93,9 +93,13 @@ export async function registerRoutes(
   });
 
   app.post(api.wishlist.add.path, async (req, res) => {
-    const input = api.wishlist.add.input.parse(req.body);
-    const item = await storage.addToWishlist({ ...input, userId: 1 });
-    res.json(item);
+    try {
+      const input = api.wishlist.add.input.parse(req.body);
+      const item = await storage.addToWishlist({ ...input, userId: 1 });
+      res.json(item);
+    } catch (err) {
+      res.status(400).json({ message: "Invalid input" });
+    }
   });
 
   app.delete(api.wishlist.delete.path, async (req, res) => {
