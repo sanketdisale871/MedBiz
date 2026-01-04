@@ -28,6 +28,10 @@ export default function ProductList() {
   };
 
   const handleWishlist = (product: any) => {
+    if (!product || !product.id) {
+      toast({ variant: "destructive", title: "Error", description: "Invalid product data." });
+      return;
+    }
     addToWishlist.mutate(product.id, {
       onSuccess: () => {
         toast({ title: "Added to Wishlist", description: `${product.name} is now saved.` });
