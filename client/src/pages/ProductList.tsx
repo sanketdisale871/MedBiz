@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useProducts } from "@/hooks/use-products";
 import { useCart } from "@/hooks/use-cart";
+import { useWishlist } from "@/hooks/use-wishlist";
 import { Filter, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export default function ProductList() {
   const { data: products, isLoading } = useProducts();
   const { addToCart } = useCart();
+  const { addToWishlist } = useWishlist();
   const { toast } = useToast();
 
   const handleAddToCart = (product: any) => {
@@ -25,8 +27,12 @@ export default function ProductList() {
     });
   };
 
-  const handleWishlist = () => {
-    toast({ title: "Added to Wishlist", description: "This item is now saved." });
+  const handleWishlist = (product: any) => {
+    addToWishlist.mutate(product.id, {
+      onSuccess: () => {
+        toast({ title: "Added to Wishlist", description: `${product.name} is now saved.` });
+      }
+    });
   };
 
   return (
