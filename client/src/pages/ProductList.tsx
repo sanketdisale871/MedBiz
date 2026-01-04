@@ -145,15 +145,15 @@ export default function ProductList() {
                 <div key={i} className="h-[350px] bg-white rounded-xl border border-border animate-pulse" />
               ))
             ) : (
-              products?.map((product: any) => (
-                <ProductCard
-                  key={product.id}
-                  {...product}
-                  price={Number(product.price)}
-                  onAddToCart={() => handleAddToCart(product)}
-                  onWishlist={handleWishlist}
-                />
-              ))
+                  products?.map((product: any) => (
+                    <ProductCard
+                      key={product.id}
+                      {...product}
+                      price={Number(product.price)}
+                      onAddToCart={() => handleAddToCart(product)}
+                      onWishlist={() => handleWishlist(product)}
+                    />
+                  ))
             )}
           </div>
         </div>
