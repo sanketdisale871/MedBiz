@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertUserSchema } from "@shared/schema";
 import { type InsertUser } from "@shared/schema";
@@ -6,18 +7,47 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 import { UploadCloud } from "lucide-react";
 
 export default function Register() {
-  const { register } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const form = useForm<InsertUser>({
     resolver: zodResolver(insertUserSchema),
   });
 
-  const onSubmit = (data: InsertUser) => {
-    register.mutate(data);
+  const onSubmit = async (data: InsertUser) => {
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        custName: data.username,
+        custCompanyName: data.companyName,
+        custAddress: data.companyAddress,
+        custEmail: data.contactEmail,
+        custPassword: data.password,
+      };
+
+      const res = await fetch("http://localhost:8080/customers/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Registration failed with status ${res.status}`);
+      }
+
+      // Optionally clear form or navigate
+      form.reset();
+      alert("Registration successful!");
+    } catch (err) {
+      console.error(err);
+      alert("Registration failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -81,21 +111,22 @@ export default function Register() {
               {...form.register("companyAddress")}
             />
           </div>
-
+{/* 
           <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
             <UploadCloud className="w-10 h-10 text-muted-foreground mb-3" />
             <p className="font-medium text-gray-700">Upload Business License</p>
             <p className="text-sm text-muted-foreground">PDF, JPG, or PNG (Max 5MB)</p>
             {/* Mock input - in real app would handle file upload */}
-            <input type="file" className="hidden" />
+            {/* <input type="file" className="hidden" />
           </div>
+           */}
 
           <Button 
             type="submit" 
             className="w-full h-12 text-lg rounded-xl btn-primary font-semibold mt-4"
-            disabled={register.isPending}
+            disabled={isSubmitting}
           >
-            {register.isPending ? "Creating Account..." : "Register Account"}
+            {isSubmitting ? "Creating Account..." : "Register Account"}
           </Button>
 
           <div className="text-center text-sm pt-4">

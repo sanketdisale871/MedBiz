@@ -94,10 +94,14 @@ export default function Login() {
             <Button 
               type="submit" 
               className="w-full h-12 text-lg rounded-xl btn-primary font-semibold"
-              disabled={login.isPending}
+              disabled={login.isLoading}
             >
-              {login.isPending ? "Signing In..." : "Sign In"}
+              {login.isLoading ? "Signing In..." : "Sign In"}
             </Button>
+
+            {login.isError && (
+              <p className="text-sm text-red-500 mt-2">{(login.error as Error)?.message ?? 'Login failed'}</p>
+            )}
 
             <div className="relative my-8">
               <div className="absolute inset-0 flex items-center">

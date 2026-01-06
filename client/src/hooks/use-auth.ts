@@ -14,19 +14,40 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: any) => {
-      const res = await fetch(api.auth.login.path, {
-        method: api.auth.login.method,
+      // Allow overriding the login URL via env for different backends.
+      // Defaults to the external backend at http://localhost:8080/login
+      const loginUrl = (import.meta.env.VITE_BACKEND_LOGIN_URL as string) || "http://localhost:8080/login";
+
+      // Map form credentials -> backend payload. Backend (Quarkus) expects `email`/`password`.
+      const payload = {
+        email: credentials.email ?? credentials.username,
+        username: credentials.username,
+        password: credentials.password,
+      };
+
+      const res = await fetch(loginUrl, {
+        method: 'POST',
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
+        body: JSON.stringify(payload),
         credentials: "include",
       });
-      
-      if (!res.ok) {
-        if (res.status === 401) throw new Error("Invalid credentials");
-        throw new Error("Login failed");
+
+      // Try to parse any JSON body for success or error details
+      const text = await res.text();
+      let json: any = null;
+      try {
+        json = text ? JSON.parse(text) : null;
+      } catch (e) {
+        json = null;
       }
-      
-      return await res.json();
+
+      if (!res.ok) {
+        const message = json?.message || json?.error || text || `HTTP ${res.status}`;
+        if (res.status === 401) throw new Error(message || "Invalid credentials");
+        throw new Error(message || "Login failed");
+      }
+
+      return json;
     },
     onSuccess: (user) => {
       toast({
