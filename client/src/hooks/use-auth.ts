@@ -50,6 +50,13 @@ export function useAuth() {
       return json;
     },
     onSuccess: (user) => {
+      // Persist user info in localStorage so other pages (Settings) can access it
+      try {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+      } catch (e) {
+        // ignore storage errors
+      }
+
       toast({
         title: "Welcome back!",
         description: `Logged in as ${user.username}`,
@@ -99,6 +106,7 @@ export function useAuth() {
   const logoutMutation = useMutation({
     mutationFn: async () => {
       await fetch(api.auth.logout.path, { method: "POST" });
+      try { localStorage.removeItem('currentUser'); } catch (e) {}
     },
     onSuccess: () => {
       setLocation("/login");

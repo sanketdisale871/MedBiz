@@ -1,5 +1,5 @@
 import { Layout } from "@/components/Layout";
-import { ProductCard } from "@/components/ProductCard";
+import Product from "@/components/Product";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -139,22 +139,14 @@ export default function ProductList() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-            {isLoading ? (
-              Array(8).fill(0).map((_, i) => (
-                <div key={i} className="h-[350px] bg-white rounded-xl border border-border animate-pulse" />
-              ))
-            ) : (
-                  products?.map((product: any) => (
-                    <ProductCard
-                      key={product.id}
-                      {...product}
-                      price={Number(product.price)}
-                      onAddToCart={() => handleAddToCart(product)}
-                      onWishlist={() => handleWishlist(product)}
-                    />
-                  ))
-            )}
+          <div className="grid grid-cols-1 sm:grid-cols-0 lg:grid-cols-1 xl:grid-cols-1 gap-6">
+            {/* Use the shared Product component which renders the grid and handles loading state */}
+            <Product
+              products={products}
+              isLoading={isLoading}
+              onAddToCart={(product: any) => handleAddToCart(product)}
+              onWishlist={(product: any) => handleWishlist(product)}
+            />
           </div>
         </div>
       </div>

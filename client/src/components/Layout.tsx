@@ -39,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="p-6 border-b border-white/10">
         <h1 className="text-xl font-display font-bold flex flex-col">
           <span className="text-white">Blue Wall Drug</span>
-          <span className="text-secondary text-sm">Management : MedBiz</span>
+          <span className="text-secondary text-sm">MedBiz</span>
         </h1>
       </div>
 
