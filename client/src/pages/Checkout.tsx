@@ -100,6 +100,7 @@ export default function Checkout() {
       status: "Pending",
     };
     
+    
     console.debug('[Checkout] Submitting order:', payload);
     console.debug('[Checkout] Cart items:', cartItems);
     console.debug('[Checkout] Product map:', productMap);
