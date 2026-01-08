@@ -8,13 +8,22 @@ import { useCart } from "@/hooks/use-cart";
 import { FileText, ShoppingCart, Heart, CheckCircle2, AlertCircle } from "lucide-react";
 import { useRoute, Link } from "wouter";
 import { useState } from "react";
+import { useUser } from "@/hooks/use-user";
+import React from "react";
 
 export default function ProductDetails() {
   const [, params] = useRoute("/products/:id");
   const productId = Number(params?.id);
   const { data: product, isLoading } = useProduct(productId);
   const { addToCart } = useCart();
+  const { user } = useUser();
   const [qty, setQty] = useState(1);
+  const [adding, setAdding] = React.useState(false);
+
+  const userId = (() => {
+    if (!user) return undefined;
+    return user.custId || user.cust_id || user.id || user.customerId || undefined;
+  })();
 
   if (isLoading) return <Layout><div className="flex items-center justify-center h-full">Loading product...</div></Layout>;
   if (!product) return <Layout><div className="flex items-center justify-center h-full">Product not found.</div></Layout>;
@@ -55,7 +64,20 @@ export default function ProductDetails() {
                 </div>
                 <Button 
                   className="btn-primary flex-1 h-12 rounded-xl text-lg font-bold"
-                  onClick={() => addToCart.mutate({ productId: product.id, quantity: qty, userId: 1 })}
+                  onClick={async () => {
+                    if (adding) return;
+                    setAdding(true);
+                    try {
+                      const payload: any = { productId: product.id, quantity: qty };
+                      if (userId) payload.userId = userId;
+                      await addToCart.mutateAsync(payload);
+                    } catch (e) {
+                      // handled in hook
+                    } finally {
+                      setAdding(false);
+                    }
+                  }}
+                  disabled={adding}
                 >
                   <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
                 </Button>

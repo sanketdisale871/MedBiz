@@ -8,23 +8,61 @@ import { Label } from "@/components/ui/label";
 import { useProducts } from "@/hooks/use-products";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
+import { useUser } from "@/hooks/use-user";
 import { Filter, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import React from "react";
 
 export default function ProductList() {
   const { data: products, isLoading } = useProducts();
   const { addToCart } = useCart();
   const { addToWishlist } = useWishlist();
   const { toast } = useToast();
+  const { user } = useUser();
+  const [addingIds, setAddingIds] = React.useState<Set<number>>(new Set());
 
-  const handleAddToCart = (product: any) => {
-    addToCart.mutate({
-      productId: product.id,
-      quantity: 1,
-      userId: 1 // In real app, derived from session
-    });
+  // derive numeric id from stored user shape
+  const userId = (() => {
+    if (!user) return undefined;
+    return user.custId || user.cust_id || user.id || user.customerId || undefined;
+  })();
+
+  const handleAddToCart = async (product: any) => {
+    if (!product) {
+      toast({ variant: "destructive", title: "Error", description: "Invalid product data." });
+      return;
+    }
+    console.log("Product : "+ JSON.stringify(product));
+//     const pid = Number(product?.id ?? product?.productId ?? product?.product_id ?? 0) || 1;
+    const pid = product?.id ?? product?.productId ?? product?.product_id;
+//     console.log("pid: +"+ pid);
+    if (!pid) {
+      toast({ variant: "destructive", title: "Add to cart failed", description: "Missing product id for selected product." });
+      return;
+    }
+    if (addingIds.has(pid)) return; // already adding
+    setAddingIds((s) => new Set(s).add(pid));
+
+    try {
+      const payload: any = { productId: pid, quantity: 1 };
+      if (userId) payload.userId = userId;
+      console.debug('[ProductList] addToCart payload', payload, 'product object', product);
+      await addToCart.mutateAsync(payload as any);
+      toast({ title: 'Added to cart' });
+    } catch (err: any) {
+      console.error('[ProductList] addToCart failed', err);
+      // show more detailed message when available
+      const message = err?.message || String(err);
+      toast({ variant: 'destructive', title: 'Add to cart failed', description: message });
+    } finally {
+      setAddingIds((s) => {
+        const next = new Set(s);
+        next.delete(pid);
+        return next;
+      });
+    }
   };
 
   const handleWishlist = (product: any) => {
